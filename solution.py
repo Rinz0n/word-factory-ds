@@ -1,3 +1,4 @@
+import json
 import re
 from collections import Counter
 
@@ -125,3 +126,14 @@ print(result)
 
 print("Ожидаемая прибыль в день:")
 print(round(best_profit, 2), "руб.")
+
+# Сохраняем результат в JSON-файл
+output = {
+    "optimal_stock": result,
+    "expected_daily_profit": round(best_profit, 2)
+}
+
+with open("result.json", "w", encoding="utf-8") as file:
+    json.dump(output, file, ensure_ascii=False, indent=4)
+
+print("Результат сохранён в файл result.json")
