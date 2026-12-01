@@ -13,6 +13,10 @@ text = """
 
 words = re.findall(r"[а-яё]+", text.lower())
 
+# Проверка на пустой ввод перед началом работы
+if not words:
+    raise ValueError("Входной текст пуст или не содержит русских букв.")
+
 # Считаем буквы в каждом слове
 word_letters = [Counter(word) for word in words]
 
@@ -41,6 +45,10 @@ best_stock = {}
 
 # Считаем прибыль при заданном наборе букв
 def calculate_profit(stock):
+
+    # Защита от деления на ноль
+    if not words:
+        raise ValueError("Невозможно рассчитать прибыль: список слов пуст.")
 
     profit = 0
 
