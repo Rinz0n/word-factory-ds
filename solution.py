@@ -1,34 +1,34 @@
 import json
 import re
 from collections import Counter
-
+from typing import Dict, List, Any
 
 # Исходный текст
-text = """
+text: str = """
 Во глубине сибирских руд
 Храните гордое терпенье
 Не пропадет ваш скорбный труд
 И дум высокое стремленье
 """
 
-words = re.findall(r"[а-яё]+", text.lower())
+words: List[str] = re.findall(r"[а-яё]+", text.lower())
 
 # Проверка на пустой ввод перед началом работы
 if not words:
     raise ValueError("Входной текст пуст или не содержит русских букв.")
 
 # Считаем буквы в каждом слове
-word_letters = [Counter(word) for word in words]
+word_letters: List[Counter] = [Counter(word) for word in words]
 
 # Все используемые буквы
-letters = sorted({
+letters: List[str] = sorted({
     letter
     for word in word_letters
     for letter in word
 })
 
 # Максимальное количество каждой буквы в одном слове
-limits = {
+limits: Dict[str, int] = {
     letter: max(word[letter] for word in word_letters)
     for letter in letters
 }
@@ -39,22 +39,22 @@ letters.sort(
     reverse=True
 )
 
-best_profit = float("-inf")
-best_stock = {}
+best_profit: float = float("-inf")
+best_stock: Dict[str, int] = {}
 
 
 # Считаем прибыль при заданном наборе букв
-def calculate_profit(stock):
+def calculate_profit(stock: Dict[str, int]) -> float:
 
     # Защита от деления на ноль
     if not words:
         raise ValueError("Невозможно рассчитать прибыль: список слов пуст.")
 
-    profit = 0
+    profit: int = 0
 
     for word in word_letters:
 
-        missing = sum(
+        missing: int = sum(
             max(0, count - stock.get(letter, 0))
             for letter, count in word.items()
         )
@@ -73,11 +73,12 @@ def calculate_profit(stock):
 
 
 # Перебираем варианты
-def search(index, stock):
+def search(index: int, stock: Dict[str, int]) -> None:
     global best_profit, best_stock
-    upper_profit = 0
+    upper_profit: float = 0.0
+    
     for word in word_letters:
-        missing = sum(
+        missing: int = sum(
             max(0, count - stock.get(letter, 0))
             for letter, count in word.items()
             if letter in stock
@@ -99,7 +100,7 @@ def search(index, stock):
     # Все буквы выбраны
     if index == len(letters):
 
-        profit = calculate_profit(stock)
+        profit: float = calculate_profit(stock)
 
         if profit > best_profit:
             best_profit = profit
@@ -107,7 +108,7 @@ def search(index, stock):
 
         return
 
-    letter = letters[index]
+    letter: str = letters[index]
 
     # Пробуем все возможные количества буквы
     for count in range(limits[letter] + 1):
@@ -123,7 +124,7 @@ search(0, {})
 
 
 # Выводим результат
-result = {
+result: Dict[str, int] = {
     letter: count
     for letter, count in sorted(best_stock.items())
     if count > 0
@@ -136,7 +137,7 @@ print("Ожидаемая прибыль в день:")
 print(round(best_profit, 2), "руб.")
 
 # Сохраняем результат в JSON-файл
-output = {
+output: Dict[str, Any] = {
     "optimal_stock": result,
     "expected_daily_profit": round(best_profit, 2)
 }
